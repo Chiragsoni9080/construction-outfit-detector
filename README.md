@@ -2,11 +2,14 @@
 
 > **BTech Final Year Project** — AI-powered real-time Personal Protective Equipment (PPE) detection and safety compliance monitoring system for construction sites using YOLOv8 and Streamlit.
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit%20App-FF4B4B?logo=streamlit&logoColor=white)](https://ppe-compliance-detector.streamlit.app/)
 ![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python)
 ![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-orange)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-red?logo=streamlit)
 ![mAP@50](https://img.shields.io/badge/mAP%4050-91.6%25-brightgreen)
 ![License](https://img.shields.io/badge/Dataset-CC%20BY%204.0-lightgrey)
+
+🌐 **Live Web App**: [https://ppe-compliance-detector.streamlit.app/](https://ppe-compliance-detector.streamlit.app/)
 
 ---
 
