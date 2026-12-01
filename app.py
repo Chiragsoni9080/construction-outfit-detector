@@ -596,11 +596,13 @@ with tab_upload:
             st.markdown("#### 🎯 AI Safety Assessment")
             if detect_btn:
                 frame_bgr = cv2.cvtColor(np.array(image), cv2.COLOR_RGB2BGR)
+                img_ppe_sz = 640 if max(frame_bgr.shape[:2]) >= 900 else TRAIN_IMGSZ
                 detections, _ = detect_ppe_frame(
                     frame_bgr,
                     model,
                     person_verifier_model,
                     conf_thresh=upload_conf,
+                    ppe_imgsz=img_ppe_sz,
                     use_smart_filter=use_smart_filter,
                     use_person_verify=use_img_person_verify,
                 )
@@ -700,7 +702,7 @@ with tab_video:
             "Video Detection Confidence",
             min_value=0.10,
             max_value=1.0,
-            value=0.40,
+            value=0.35,
             step=0.05,
             key="video_conf_slider",
             help="Higher threshold reduces false positives on distant background objects."
@@ -801,6 +803,7 @@ with tab_video:
             curr_frame = 0
             processed_count = 0
             cached_persons = None
+            video_ppe_sz = 640 if max(width, height) >= 900 else TRAIN_IMGSZ
             smoother = TemporalDetectionSmoother() if use_video_smoothing else None
 
             # Playback speed pacing (smart target dt — never adds unnecessary sleep on CPU)
@@ -847,6 +850,7 @@ with tab_video:
                         model,
                         person_verifier_model,
                         conf_thresh=video_conf,
+                        ppe_imgsz=video_ppe_sz,
                         use_smart_filter=use_video_filter,
                         use_person_verify=use_video_person_verify,
                         smoother=smoother,
