@@ -332,36 +332,52 @@ def detect_ppe_frame(
                 for b in person_result.boxes
             ]
 
-        verified_human_boxes = []
+        verified_humans = []
+        covered_coco_indices = set()
         # 1. Keep PPE 'human' detections only when backed by an actual COCO person
         for item in raw_items:
             if item["name"] != "human":
                 continue
-            matched = any(
-                iou >= 0.15 and frac_a >= 0.25
-                for p_box, _ in coco_persons
-                for iou, frac_a, _ in [box_overlap_metrics(item["xyxy"], p_box)]
-            )
-            if matched:
-                detections.append(item)
-                verified_human_boxes.append(item["xyxy"])
+            best_j = -1
+            best_iou = 0.0
+            for j, (p_box, _) in enumerate(coco_persons):
+                iou, frac_a, _ = box_overlap_metrics(item["xyxy"], p_box)
+                if iou >= 0.15 and frac_a >= 0.25 and iou > best_iou:
+                    best_iou = iou
+                    best_j = j
+            if best_j >= 0:
+                verified_humans.append(item)
+                covered_coco_indices.add(best_j)
 
-        # 2. Recover workers missed by the 15-epoch PPE model in distant/side/elevated/live angles
-        for p_box, p_conf in coco_persons:
-            if p_conf < 0.35:
+        # 2. Recover workers missed by the 15-epoch PPE model without duplicating matched COCO persons
+        for j, (p_box, p_conf) in enumerate(coco_persons):
+            if p_conf < 0.35 or j in covered_coco_indices:
                 continue
             already_covered = any(
                 iou >= 0.20 or frac_min >= 0.45
-                for h_box in verified_human_boxes
-                for iou, _, frac_min in [box_overlap_metrics(p_box, h_box)]
+                for h_item in verified_humans
+                for iou, _, frac_min in [box_overlap_metrics(p_box, h_item["xyxy"])]
             )
             if not already_covered:
-                detections.append({
+                verified_humans.append({
                     "name": "human",
                     "conf": p_conf,
                     "xyxy": p_box,
                 })
-                verified_human_boxes.append(p_box)
+
+        # 3. Deduplicate overlapping human boxes (prevents double-counting in group scenes)
+        verified_humans.sort(key=lambda d: d["conf"], reverse=True)
+        deduped_humans = []
+        for h_item in verified_humans:
+            if not any(
+                iou >= 0.35 or frac_min >= 0.60
+                for kept in deduped_humans
+                for iou, _, frac_min in [box_overlap_metrics(h_item["xyxy"], kept["xyxy"])]
+            ):
+                deduped_humans.append(h_item)
+
+        detections.extend(deduped_humans)
+        verified_human_boxes = [h["xyxy"] for h in deduped_humans]
 
         # 3. Anchor PPE items (vest, boots, helmet, gloves) to anatomically valid worker zones
         for item in raw_items:
