@@ -1,0 +1,26 @@
+# Python & Virtual Environment
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Large datasets & archives (exceeds GitHub 100MB limit)
+*.zip
+dataset Extract/
+new_ppe_dataset/
+roboflow_new_dataset/
+worker_ppe_working_copy/
+converted_ppe_dataset/
+
+# Runtime outputs & cache
+runs/
+saved_videos/
+saved_images/
+test_videos/
+.ultralytics/
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
